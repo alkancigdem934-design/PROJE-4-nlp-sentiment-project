@@ -6,6 +6,14 @@ Türkçe dahil çok dilli müşteri yorumlarını pozitif, negatif veya nötr ol
 
 Varsayılan model: [`lxyuan/distilbert-base-multilingual-cased-sentiments-student`](https://huggingface.co/lxyuan/distilbert-base-multilingual-cased-sentiments-student). Bu, DistilBERT tabanlı, çok dilli ve duygu analizi için ince ayarlanmış bir modeldir. Streamlit'te ilk analizde (veya isteğe bağlı backend ilk başlatıldığında) model Hugging Face'ten indirilir; internet bağlantısı ve model dosyalarını saklayacak disk alanı gerekir.
 
+## Gelişmiş özellikler
+
+- **Konu bazlı analiz:** Ürün/kalite, fiyat/değer, teslimat/kargo ve müşteri hizmetleri başlıklarını yorum cümlelerindeki Türkçe/İngilizce anahtar kelimelerle bulur; eşleşen cümleleri aynı duygu modeliyle ayrı ayrı puanlar. Bu yöntem anahtar kelime tabanlıdır, tam kapsamlı bir ABSA modeli değildir.
+- **Analitik paneli:** Geçerli oturumun toplam analizini, ortalama güven skorunu, duygu dağılımını ve en sık geçen konu başlıklarını gösterir.
+- **Geçmiş ve CSV dışa aktarma:** Yorum, duygu skorları ve konu sonuçları SQLite'a yazılır. Kayıtlar rastgele oturum kimliğiyle ayrılır; başka uygulama ziyaretçileri göremez. Geçmiş, aynı Streamlit oturumu açık olduğu sürece görüntülenebilir.
+
+SQLite dosyasının varsayılan konumu `data/analysis_history.sqlite3` olup `.gitignore` kapsamındadır. `HISTORY_DB_PATH` ortam değişkeniyle değiştirilebilir. Yeni tarayıcı oturumu geçmişi göremez. Streamlit Community Cloud'da yerel dosya sistemi kalıcı değildir; yeniden başlatma veya yeniden dağıtım SQLite dosyasını sıfırlayabilir.
+
 ## Yerel kurulum
 
 Python 3.10 veya üzeri gerekir. Komutları proje kök klasöründe çalıştırın.
@@ -39,6 +47,14 @@ uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
 Model yüklenince `http://127.0.0.1:8000/health` adresi `{"ok":true}` döndürür.
+
+## Testler
+
+Proje kökünde şu komutla analiz ve SQLite geçmişi testlerini çalıştırın:
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 ## API
 
@@ -79,7 +95,7 @@ Streamlit Community Cloud'da:
 2. Depodaki kök `requirements.txt` dosyasının kullanıldığını doğrulayın.
 3. Uygulamayı başlatın. İlk analizde model Hugging Face'ten indirilir; bu nedenle ilk açılış daha uzun sürebilir.
 
-Streamlit uygulaması artık analiz için ayrı API sunucusu veya Streamlit Secrets gerektirmez. Modelin ilk indirilmesi için dış ağa erişim ve modelin çalışması için yeterli bellek gerekir. FastAPI'yi ayrıca herkese açık internete açacaksanız HTTPS, erişim sınırlandırması, kaynak limitleri ve sağlayıcı loglama ayarlarını yapılandırın; API anahtarını kaynak koda veya GitHub'a yüklemeyin.
+Streamlit uygulaması analiz için ayrı API sunucusu veya Streamlit Secrets gerektirmez. Modelin ilk indirilmesi için dış ağa erişim ve modelin çalışması için yeterli bellek gerekir. FastAPI'yi ayrıca herkese açık internete açacaksanız HTTPS, erişim sınırlandırması, kaynak limitleri ve sağlayıcı loglama ayarlarını yapılandırın; API anahtarını kaynak koda veya GitHub'a yüklemeyin. Yorum metinleri oturum geçmişinde SQLite'a kaydedilir; hassas kişisel bilgi içeren yorumlar girmeyin.
 
 ## Proje yapısı
 
@@ -90,6 +106,8 @@ backend/
 frontend/
   app.py
   requirements.txt
+tests/
+  test_frontend_analysis.py
 .env.example
 .gitignore
 requirements.txt

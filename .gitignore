@@ -7,3 +7,5 @@ __pycache__/
 .streamlit/secrets.toml
 models/
 *.log
+data/
+*.sqlite3
